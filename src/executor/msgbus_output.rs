@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::message::{Message, MsgDataBound};
 
-use super::ComponentError;
+use super::{ComponentError, TrySendAndCheck, TrySendAndCheckError};
 
 /// Шина MsgBus - отправка исходящих сообщений
 pub struct MsgBusOutput<TMsg>
@@ -70,5 +70,19 @@ where
             output: self.output.clone(),
             id: self.id,
         }
+    }
+}
+
+impl<TMsg> TrySendAndCheck<Message<TMsg>> for MsgBusOutput<TMsg>
+where
+    TMsg: MsgDataBound,
+{
+    fn try_send_and_check(
+        &self,
+        mut msg: Message<TMsg>,
+        task_name: &str,
+    ) -> Result<(), TrySendAndCheckError> {
+        msg.set_cmp_source(&self.id);
+        self.output.try_send_and_check(msg, task_name)
     }
 }

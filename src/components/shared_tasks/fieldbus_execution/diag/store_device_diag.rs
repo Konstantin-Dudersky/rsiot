@@ -36,6 +36,12 @@ impl StoreDeviceDiag {
         self.add_request_durations(duration);
     }
 
+    pub fn msg_device_need_init(&mut self, duration: Duration) {
+        self.init_completed = false;
+        self.response_ok_count += 1;
+        self.add_request_durations(duration);
+    }
+
     pub fn msg_device_request_ok(&mut self, duration: Duration) {
         self.response_ok_count += 1;
         self.add_request_durations(duration);

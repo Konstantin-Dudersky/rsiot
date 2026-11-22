@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{DeviceDiag, StoreDeviceDiag, StoreFieldbusDiag};
+use super::DeviceDiag;
 
 /// Диагностика работы шины
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]

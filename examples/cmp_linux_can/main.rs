@@ -25,7 +25,7 @@ async fn main() -> anyhow::Result<()> {
 
     ComponentExecutor::new(executor_config)
         .add_cmp(config_linux_can::cmp())
-        .add_cmp(config_inject_periodic::cmp())
+        // .add_cmp(config_inject_periodic::cmp())
         .wait_result()
         .await?;
 

@@ -26,19 +26,8 @@ where
     TStorageData: Debug + Default + DeserializeOwned + PartialEq + Serialize + 'static,
 {
     info!("Starting cmp_storage_esp component");
-    let nvs_default_partition: EspNvsPartition<NvsDefault> =
-        EspDefaultNvsPartition::take().map_err(Error::TakePartition)?;
 
-    let test_namespace = "test_ns";
-    let nvs = match EspNvs::new(nvs_default_partition, test_namespace, true) {
-        Ok(nvs) => {
-            info!("Got namespace {:?} from default partition", test_namespace);
-            nvs
-        }
-        Err(e) => panic!("Could't get namespace {:?}", e),
-    };
-
-    let mut storage = EspKeyValueStorage::new(nvs);
+    let mut storage = create_storage(&config.namespace)?;
 
     let data = load_data(&mut storage)?;
     let msgs = (config.fn_output)(&data);
@@ -90,7 +79,27 @@ where
     Ok(())
 }
 
-fn load_data<TStorageData>(storage: &mut EspKeyValueStorage<NvsDefault>) -> Result<TStorageData>
+pub(crate) fn create_storage(namespace: impl AsRef<str>) -> Result<EspKeyValueStorage<NvsDefault>> {
+    let nvs_default_partition: EspNvsPartition<NvsDefault> =
+        EspDefaultNvsPartition::take().map_err(Error::TakePartition)?;
+
+    let nvs = match EspNvs::new(nvs_default_partition, namespace.as_ref(), true) {
+        Ok(nvs) => {
+            info!(
+                "Got namespace {:?} from default partition",
+                namespace.as_ref()
+            );
+            nvs
+        }
+        Err(e) => panic!("Could't get namespace {:?}", e),
+    };
+
+    Ok(EspKeyValueStorage::new(nvs))
+}
+
+pub(crate) fn load_data<TStorageData>(
+    storage: &mut EspKeyValueStorage<NvsDefault>,
+) -> Result<TStorageData>
 where
     TStorageData: Debug + Default + DeserializeOwned + Serialize,
 {

@@ -16,6 +16,7 @@ mod task_setup_send_recv;
 
 pub use {
     crate::components_config::can_general::*,
+    canopen_std,
     component::{COMPONENT_NAME, Cmp},
     config::Config,
     error::Error,

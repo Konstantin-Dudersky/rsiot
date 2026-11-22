@@ -1,3 +1,5 @@
+//! cargo run --example cmp_linux_can --features "cmp_linux_can"
+
 use bitvec::prelude::*;
 use std::time::Duration;
 use tracing::info;
@@ -9,7 +11,7 @@ use super::messages::*;
 pub fn cmp() -> Component<Config<Msg, impl Fn(&Msg) -> anyhow::Result<Option<Vec<CanFrame>>>>, Msg>
 {
     let config = Config {
-        ifname: "can1".into(),
+        ifname: "vcan0".into(),
         can_settings: CanSettings {
             bitrate: CanSettingsBitrate::Standard {
                 bitrate: 1_000_000,
@@ -44,15 +46,13 @@ pub fn cmp() -> Component<Config<Msg, impl Fn(&Msg) -> anyhow::Result<Option<Vec
 
             Ok(Some(vec![frame]))
         },
-        fn_output: |frame| {
-            info!("Frame: {frame:?}");
-            Ok(None)
-        },
+        fn_output: |_frame| Ok(None),
         filters: vec![CanFilter::Standard {
             id: 0b101,
             // mask: 0x1FFF_FFFF,
             mask: 0b10,
         }],
+        canopen_node: None,
         async_version: false,
     };
 

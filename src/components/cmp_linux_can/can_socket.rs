@@ -64,7 +64,7 @@ impl CanSocketAsync {
                     Err(e) => return Some(Err(Error::ReadFrame(e))),
                 };
 
-                let frame: CanFrame = frame.into();
+                let frame: CanFrame = frame.try_into().unwrap();
                 Some(Ok(frame))
             }
             Self::Fd(_socket) => unimplemented!(),
@@ -134,7 +134,7 @@ impl CanSocketSync {
                     Err(e) => return Err(Error::ReadFrame2(e)),
                 };
 
-                let frame = frame.into();
+                let frame = frame.try_into()?;
                 Ok(frame)
             }
             Self::Fd(_socket) => unimplemented!(),

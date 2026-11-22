@@ -20,6 +20,14 @@ pub enum Error {
     #[error("{COMPONENT_NAME} | I2cDriverCreation: {0}")]
     I2cDriverCreation(esp_idf_svc::sys::EspError),
 
+    #[error(
+        "{COMPONENT_NAME} | I2cTransaction: operation - {description}; error_code - {error_code}"
+    )]
+    I2cTransaction {
+        description: String,
+        error_code: esp_idf_svc::sys::EspError,
+    },
+
     #[error("{COMPONENT_NAME} | TaskEndI2cComm")]
     TaskEndI2cComm,
 

@@ -20,6 +20,7 @@ pub struct TaskSetupSendRecv {
     pub ifname: String,
     pub can_settings: CanSettings,
     pub filters: Vec<CanFilter>,
+    pub setup_in_system: bool,
 
     /// true - асинхронная версия
     ///
@@ -31,7 +32,9 @@ impl TaskSetupSendRecv {
     pub async fn spawn(self) -> super::Result<()> {
         loop {
             // Настройка интерфейса через ip-link
-            interface_setup(&self.ifname, &self.can_settings).await?;
+            if self.setup_in_system {
+                interface_setup(&self.ifname, &self.can_settings).await?;
+            }
 
             let mut task_set: JoinSet<Result<(), Error>> = JoinSet::new();
 
@@ -55,7 +58,6 @@ impl TaskSetupSendRecv {
             }
 
             // Задача получения кадров из CAN
-
             if self.async_version {
                 let task = RecvFromCanAsync {
                     output: self.output.clone(),

@@ -1,16 +1,10 @@
-use std::{
-    collections::{BTreeMap, HashMap, VecDeque},
-    time::Duration,
-};
+use std::time::Duration;
 
-use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 
 use crate::{
-    components_config::master_device::{
-        FieldbusDiagMsg, FieldbusRequestWithIndex, RequestResponseBound,
-    },
-    executor::{Instant, MsgBusOutput, sleep},
+    components_config::master_device::FieldbusDiagMsg,
+    executor::{Instant, MsgBusOutput},
     message::MsgDataBound,
 };
 
@@ -48,6 +42,9 @@ where
                 }
                 FieldbusDiagMsg::DeviceInitCompleted { id, duration } => {
                     sfd.msg_device_init_completed(&id, duration)
+                }
+                FieldbusDiagMsg::DeviceNeedInit { id, duration } => {
+                    sfd.msg_device_need_init(&id, duration);
                 }
                 FieldbusDiagMsg::DeviceRequestOk { id, duration } => {
                     sfd.msg_device_request_ok(&id, duration)

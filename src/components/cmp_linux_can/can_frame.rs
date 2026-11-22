@@ -53,3 +53,14 @@ impl TryFrom<CanFrame> for socketcan::CanFrame {
         }
     }
 }
+
+impl TryFrom<socketcan::CanFrame> for CanFrame {
+    type Error = Error;
+
+    fn try_from(value: socketcan::CanFrame) -> Result<Self, Error> {
+        let id = value.id().try_into().unwrap();
+        let data = value.data().to_vec();
+
+        Ok(Self::Normal { id, data })
+    }
+}

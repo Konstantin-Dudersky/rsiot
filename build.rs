@@ -37,11 +37,12 @@ fn main() {
             target_os = "linux",
             target_env = "gnu"
         ) },
-        x8664_pc_windows_msvc: { all(
+        x8664_pc_windows_gnu: { all(
             target_arch = "x86_64",
             target_vendor = "pc",
             target_os = "windows",
-            target_env = "msvc"
+            target_env = "gnu"
         ) },
+
     }
 }

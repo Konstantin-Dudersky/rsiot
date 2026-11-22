@@ -172,7 +172,7 @@ async fn make_i2c_operation(
             address,
         } => {
             // Открываем канал на мультиплексоре
-            let mux_data = [channel];
+            let mux_data = [2_u8.pow(channel as u32)];
             let mut transaction =
                 [LinuxI2CMessage::write(&mux_data).with_address(mux_address as u16)];
             bus.transfer(&mut transaction)?;

@@ -16,11 +16,9 @@ pub struct SendToCanAsync {
 impl SendToCanAsync {
     pub async fn spawn(mut self) -> Result<(), Error> {
         let socket = CanSocketAsync::open(&self.ifname, self.can_settings.clone())?;
-        // let delay_after_send = DelayAfterSend::new(&self.can_settings);
         while let Ok(frame) = self.input.recv().await {
-            // let delay = delay_after_send.calc(&frame);
+            tracing::info!("Sending frame: {frame:?}");
             let res = socket.write_frame(frame).await;
-            // tokio_time_sleep(delay).await;
             if let Err(err) = res {
                 warn!("Error sending frame: {}", err);
                 break;

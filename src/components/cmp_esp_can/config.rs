@@ -3,6 +3,7 @@ use std::time::Duration;
 use esp_idf_svc::hal::{can::CAN, gpio::AnyIOPin};
 
 use crate::{
+    components::shared_tasks::ConfigCANopenNode,
     components_config::can_general::{CanFilter, CanFrame, CanSettings},
     message::MsgDataBound,
 };
@@ -72,4 +73,6 @@ where
     /// let msg = Msg::CanDataFromBus(value);
     /// ```
     pub fn_output: fn(CanFrame) -> anyhow::Result<Option<Vec<TMsg>>>,
+
+    pub canopen_node: Option<ConfigCANopenNode<TMsg>>,
 }

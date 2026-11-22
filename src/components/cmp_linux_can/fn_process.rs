@@ -28,13 +28,15 @@ where
         task_set: &mut task_set,
         fn_input: config.fn_input,
         fn_output: config.fn_output,
+        canopen_node: config.canopen_node,
         error_task_end_input: || Error::TaskEndInput,
         error_task_end_output: || Error::TaskEndOutput,
         error_tokio_mpsc_send: || Error::TokioSyncMpscSend,
+        error_canopen: |e| Error::CANopenError(e),
     }
     .spawn();
 
-    let (ch_tx, ch_rx) = broadcast::channel::<CanFrame>(100000);
+    let (ch_tx, ch_rx) = broadcast::channel::<CanFrame>(1000);
 
     let task = shared_tasks::mpsc_to_broadcast::Task {
         input: ch_rx_send_to_can,
@@ -52,6 +54,7 @@ where
         ifname: config.ifname.clone(),
         can_settings: config.can_settings,
         filters: config.filters,
+        setup_in_system: config.setup_in_system,
         async_version: config.async_version,
     };
     join_set_spawn(

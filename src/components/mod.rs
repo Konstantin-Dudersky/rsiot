@@ -50,13 +50,17 @@ pub mod cmp_esp_i2c_slave;
 // #[cfg(riscv32imc_esp_espidf)]
 // pub mod cmp_esp_led;
 
-#[cfg(feature = "cmp_esp")]
-#[cfg(riscv32imc_esp_espidf)]
-pub mod cmp_esp_mqtt_client;
+// #[cfg(feature = "cmp_esp")]
+// #[cfg(riscv32imc_esp_espidf)]
+// pub mod cmp_esp_mqtt_client;
 
 #[cfg(feature = "cmp_esp")]
 #[cfg(riscv32imc_esp_espidf)]
 pub mod cmp_esp_nvs;
+
+#[cfg(feature = "cmp_esp")]
+#[cfg(riscv32imc_esp_espidf)]
+mod common_esp;
 
 #[cfg(feature = "cmp_esp")]
 #[cfg(riscv32imc_esp_espidf)]
@@ -205,7 +209,8 @@ pub mod cmp_modbus_client;
     aarch64_linux_android,
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_unknown_linux_gnu
+    x8664_unknown_linux_gnu,
+    x8664_pc_windows_gnu
 ))]
 pub mod cmp_mqtt_client;
 
@@ -235,7 +240,7 @@ pub mod cmp_shutdown;
     aarch64_linux_android,
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_pc_windows_msvc,
+    x8664_pc_windows_gnu,
     x8664_unknown_linux_gnu
 ))]
 pub mod cmp_slint;
@@ -244,7 +249,7 @@ pub mod cmp_slint;
 #[cfg(any(
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_pc_windows_msvc,
+    x8664_pc_windows_gnu,
     x8664_unknown_linux_gnu
 ))]
 pub mod cmp_surrealdb;
@@ -278,7 +283,8 @@ pub mod cmp_telegram;
 #[cfg(any(
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_unknown_linux_gnu
+    x8664_unknown_linux_gnu,
+    x8664_pc_windows_gnu
 ))]
 pub mod cmp_tsdb_reader;
 
@@ -286,7 +292,8 @@ pub mod cmp_tsdb_reader;
 #[cfg(any(
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_unknown_linux_gnu
+    x8664_unknown_linux_gnu,
+    x8664_pc_windows_gnu
 ))]
 pub mod cmp_tsdb_reader2;
 
@@ -294,7 +301,8 @@ pub mod cmp_tsdb_reader2;
 #[cfg(any(
     aarch64_unknown_linux_gnu,
     armv7_unknown_linux_gnueabihf,
-    x8664_unknown_linux_gnu
+    x8664_unknown_linux_gnu,
+    x8664_pc_windows_gnu
 ))]
 pub mod cmp_tsdb_writer;
 
@@ -322,5 +330,5 @@ pub mod cmp_websocket_server;
 #[cfg(wasm32_unknown_unknown)]
 pub mod cmp_webstorage;
 
-#[allow(dead_code, unused_imports)]
+#[allow(dead_code)]
 pub mod shared_tasks;

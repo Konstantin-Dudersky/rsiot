@@ -22,10 +22,9 @@ mod task_internal;
 #[cfg(feature = "log_tokio")]
 mod task_runtime_metrics;
 mod tokio_runtime_metrics;
+mod try_send_and_check;
 mod types;
 
-pub use cache::Cache;
-pub use check_capacity::CheckCapacity;
 pub use component::{Component, IComponentProcess};
 pub use component_executor::{ComponentExecutor, ComponentExecutorConfig};
 pub use error::ComponentError;
@@ -36,4 +35,9 @@ pub use msgbus_linker::MsgBusLinker;
 pub use sleep::sleep;
 pub use tokio_runtime_metrics::TokioRuntimeMetrics;
 pub use types::CmpResult;
+pub use {
+    cache::Cache,
+    check_capacity::CheckCapacity,
+    try_send_and_check::{TrySendAndCheck, TrySendAndCheckError},
+};
 pub use {msgbus_input::MsgBusInput, msgbus_output::MsgBusOutput};

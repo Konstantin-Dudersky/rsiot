@@ -1,9 +1,9 @@
 use crate::{
+    components::shared_tasks::ConfigCANopenNode,
     components_config::can_general::{CanFilter, CanFrame, CanSettings},
     message::MsgDataBound,
 };
 
-// ANCHOR: Config
 /// Конфигурация компонента cmp_linux_can
 #[derive(Clone)]
 pub struct Config<TMsg, TFnInput>
@@ -16,6 +16,23 @@ where
 
     /// Задание режимов CAN-протокола
     pub can_settings: CanSettings,
+
+    /// true - запустить интерфейс через ip link
+    /// false - просто подключиться
+    pub setup_in_system: bool,
+
+    /// Настройка фильтрации получаемых CAN-сообщений
+    ///
+    /// Пустой вектор означает приём всех сообщений
+    ///
+    /// Приём от источника с адресом 1:
+    /// - id: 0x00_01_00_00
+    /// - mask: 0x00_FF_00_00
+    ///
+    /// Приём для адресата с адресом 1:
+    /// - id: 0x00_00_01_00
+    /// - mask: 0x00_00_FF_00
+    pub filters: Vec<CanFilter>,
 
     /// Преобразование входящих сообщений в CAN-сообщения
     ///
@@ -37,19 +54,6 @@ where
     /// ```
     pub fn_input: TFnInput,
 
-    /// Настройка фильтрации получаемых CAN-сообщений
-    ///
-    /// Пустой вектор означает приём всех сообщений
-    ///
-    /// Приём от источника с адресом 1:
-    /// - id: 0x00_01_00_00
-    /// - mask: 0x00_FF_00_00
-    ///
-    /// Приём для адресата с адресом 1:
-    /// - id: 0x00_00_01_00
-    /// - mask: 0x00_00_FF_00
-    pub filters: Vec<CanFilter>,
-
     /// Преобразование полученного CAN-сообщения в исходящие сообщения
     ///
     /// # Примеры
@@ -62,9 +66,21 @@ where
     /// ```
     pub fn_output: fn(CanFrame) -> anyhow::Result<Option<Vec<TMsg>>>,
 
+    pub canopen_node: Option<ConfigCANopenNode<TMsg>>,
+
+    //     pub canopen_node: Option<ConfigCANopenNode<TMsg>>,
+    //
+    //     pub canopen_master: Option<ConfigCANopenMaster<TMsg>>,
     /// true - асинхронная версия
     ///
     /// Синхронная версия запускается в отдельных потоках, производительность в ~5 раз выше
     pub async_version: bool,
 }
-// ANCHOR: Config
+
+// #[derive(Clone, Debug)]
+// pub struct ConfigCANopenMaster<TMsg>
+// where
+//     TMsg: MsgDataBound,
+// {
+//     pub fn_input_msg: fn(&TMsg) -> anyhow::Result<CANopenNodeIn>,
+// }

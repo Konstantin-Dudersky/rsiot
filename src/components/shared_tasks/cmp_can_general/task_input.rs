@@ -1,11 +1,9 @@
-use std::sync::Arc;
-
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::mpsc;
 use tracing::warn;
 
 use crate::{
     components_config::can_general::CanFrame,
-    executor::{MsgBusInput, MsgBusLinker},
+    executor::{MsgBusInput, TrySendAndCheck},
     message::MsgDataBound,
 };
 
@@ -46,8 +44,7 @@ where
 
             for frame in frames {
                 self.output
-                    .send(frame)
-                    .await
+                    .try_send_and_check(frame, "Input")
                     .map_err(|_| (self.error_tokio_mpsc_send)())?;
             }
         }

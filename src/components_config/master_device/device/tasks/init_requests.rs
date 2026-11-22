@@ -7,7 +7,7 @@ use std::{
 };
 
 use tokio::{sync::mpsc, time::sleep};
-use tracing::{debug, trace, warn};
+use tracing::{info, trace};
 
 use crate::executor::CheckCapacity;
 
@@ -28,30 +28,24 @@ where
 {
     pub async fn spawn(self) -> super::Result<()> {
         loop {
-            debug!("Executing init requests on device {}", self.id);
+            if !self.init_completed.load(Ordering::Relaxed) {
+                info!("Executing init requests on device {}", self.id);
 
-            let requests = {
-                let buffer = self.buffer.lock().await;
-                (self.fn_init_requests)(&buffer)
-            };
+                let requests = {
+                    let buffer = self.buffer.lock().await;
+                    (self.fn_init_requests)(&buffer)
+                };
 
-            for request in requests {
-                trace!("Request: {:?}", request);
-                self.ch_tx_request
-                    .check_capacity(0.2, "master_device | InitRequest")
-                    .send(request)
-                    .await
-                    .map_err(|_| Error::TokioSyncMpscSend)?;
+                for request in requests {
+                    trace!("Request: {:?}", request);
+                    self.ch_tx_request
+                        .check_capacity(0.2, "master_device | InitRequest")
+                        .send(request)
+                        .await
+                        .map_err(|_| Error::TokioSyncMpscSend)?;
+                }
             }
-
             sleep(Duration::from_millis(2_000)).await;
-
-            if self.init_completed.load(Ordering::Relaxed) {
-                break;
-            }
-            warn!("Device {} not inited", self.id);
         }
-
-        Ok(())
     }
 }

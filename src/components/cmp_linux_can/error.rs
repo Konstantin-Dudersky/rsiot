@@ -9,6 +9,8 @@ use super::COMPONENT_NAME;
 #[allow(missing_docs)]
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    // #[error("{COMPONENT_NAME} | CanOpen: {0:?}")]
+    // CanOpen(crate::components::shared_tasks::canopen_node::Error),
     #[error("{COMPONENT_NAME} | FrameConversion: {0:?}")]
     FrameConversion(CanFrame),
 
@@ -77,6 +79,9 @@ pub enum Error {
 
     #[error("{COMPONENT_NAME} | WriteFrame: {0}")]
     WriteFrame2(socketcan::Error),
+
+    #[error("{COMPONENT_NAME} | CANopenError: {0:?}")]
+    CANopenError(canopen_std::Error),
 }
 
 impl From<Error> for ComponentError {

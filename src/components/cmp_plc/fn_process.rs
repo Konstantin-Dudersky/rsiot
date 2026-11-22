@@ -37,7 +37,7 @@ where
 
     let buffer_size = msgbus_linker.max_capacity();
     let (channel_plc_to_filter_send, channel_plc_to_filter_recv) = mpsc::channel(buffer_size);
-    let (channel_filter_to_output_send, channel_filter_to_output_recv) = mpsc::channel(buffer_size);
+    // let (channel_filter_to_output_send, channel_filter_to_output_recv) = mpsc::channel(buffer_size);
 
     // Сохранение входных сообщений в кеше
     let task = tasks::SaveInputInCache {
@@ -65,20 +65,20 @@ where
     };
     join_set_spawn(&mut task_set, "cmp_plc", task.spawn());
 
-    // Фильтрация исходящих сообщений
-    let task = shared_tasks::filter_identical_data::FilterIdenticalData {
-        input: channel_plc_to_filter_recv,
-        output: channel_filter_to_output_send,
-    };
-    join_set_spawn(
-        &mut task_set,
-        "cmp_plc",
-        task.spawn().map_err(Error::FilterMsgsWithSameData),
-    );
+    // // Фильтрация исходящих сообщений
+    // let task = shared_tasks::filter_identical_data::FilterIdenticalData {
+    //     input: channel_plc_to_filter_recv,
+    //     output: channel_filter_to_output_send,
+    // };
+    // join_set_spawn(
+    //     &mut task_set,
+    //     "cmp_plc",
+    //     task.spawn().map_err(Error::FilterMsgsWithSameData),
+    // );
 
     // Пересылка сообщений на выход компонента
     let task = shared_tasks::mpsc_to_msgbus::MpscToMsgBus {
-        input: channel_filter_to_output_recv,
+        input: channel_plc_to_filter_recv,
         output: msgbus_linker.output(),
     };
     join_set_spawn(

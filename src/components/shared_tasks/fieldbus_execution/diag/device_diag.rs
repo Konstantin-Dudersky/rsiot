@@ -2,8 +2,6 @@ use std::{collections::BTreeMap, time::Duration};
 
 use serde::{Deserialize, Serialize};
 
-use super::StoreDeviceDiag;
-
 /// Состояние устройства
 #[derive(Default, Deserialize, Clone, Debug, PartialEq, Serialize)]
 pub struct DeviceDiag {

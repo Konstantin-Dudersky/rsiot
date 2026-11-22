@@ -2,7 +2,7 @@ use std::time::Duration;
 
 // ANCHOR: Operation
 /// Виды операций
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Operation {
     /// Задержка между операциями
     Delay(Duration),

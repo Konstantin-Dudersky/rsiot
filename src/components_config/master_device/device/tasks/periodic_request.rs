@@ -26,16 +26,21 @@ where
     TRequest: RequestResponseBound,
 {
     pub async fn spawn(self) -> super::Result<()> {
-        // Ждём окончания инициализации
-        loop {
-            if self.init_completed.load(Ordering::Relaxed) {
-                break;
-            } else {
-                sleep(Duration::from_millis(2_000)).await;
-            }
-        }
+        // loop {
+        // if self.init_completed.load(Ordering::Relaxed) {
+        //     break;
+        // } else {
+        //     sleep(Duration::from_millis(2_000)).await;
+        // }
+        // }
 
         loop {
+            // Пропускаем, если не инициализирован
+            if !self.init_completed.load(Ordering::Relaxed) {
+                sleep(self.period).await;
+                continue;
+            }
+
             let requests = {
                 let mut buffer = self.buffer.lock().await;
                 (self.fn_request)(&mut buffer)

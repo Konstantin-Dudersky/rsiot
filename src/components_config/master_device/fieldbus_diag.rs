@@ -23,6 +23,15 @@ pub enum FieldbusDiagMsg {
         duration: Duration,
     },
 
+    /// Инициализация устройства завершена
+    DeviceNeedInit {
+        /// Идентификатор устройства
+        id: String,
+
+        /// Длительность запроса
+        duration: Duration,
+    },
+
     /// Запрос на устройство выполнен успешно
     DeviceRequestOk {
         /// Идентификатор устройства

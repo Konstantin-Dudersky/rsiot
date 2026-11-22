@@ -2,6 +2,7 @@ use esp_idf_svc::sys::EspError;
 
 use crate::executor::ComponentError;
 
+#[allow(missing_docs)]
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("Deserialization error: {0}")]

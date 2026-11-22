@@ -5,6 +5,9 @@ use super::COMPONENT_NAME;
 #[allow(missing_docs)]
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("{COMPONENT_NAME} | CANopenError: {0:?}")]
+    CANopenError(canopen_std::Error),
+
     #[error("{COMPONENT_NAME} | DriverCreate: {0:?}")]
     DriverCreate(esp_idf_svc::sys::EspError),
 

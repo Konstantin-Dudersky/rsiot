@@ -18,6 +18,9 @@ where
     TMsg: MsgDataBound,
     TStorageData: std::fmt::Debug + Default + DeserializeOwned + PartialEq + Serialize,
 {
+    /// Namespace
+    pub namespace: String,
+
     /// Функция для сохранения информации из входных сообщений в памяти ESP.
     pub fn_input: fn(&TStorageData, &Message<TMsg>) -> Option<TStorageData>,
 
@@ -45,6 +48,7 @@ mod tests {
         }
 
         let _ = Config {
+            namespace: "namespace".to_string(),
             fn_input: |data: &StorageData, msg: &Message<Custom>| match msg.data {
                 MsgData::Custom(Custom::ValueInstantF64(value)) => Some(StorageData {
                     test_f64: value,
@@ -68,6 +72,7 @@ mod tests {
         }
 
         let _ = Config {
+            namespace: "namespace".to_string(),
             fn_input: |_, _| None,
             fn_output: |data: &StorageData| {
                 vec![Message::new(MsgData::Custom(Custom::ValueInstantF64(

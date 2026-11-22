@@ -4,6 +4,9 @@ pub enum ResponseResult {
     /// Запрос успешен - инициализация завершена
     OkInitCompleted,
 
+    /// Требуется заново иницализировать
+    OkNeedInit,
+
     /// Запрос успешен - требуется следующий запрос
     OkNeedRequest,
 
@@ -18,6 +21,11 @@ impl ResponseResult {
     /// Запрос успешен - инициализация завершена
     pub fn ok_init_completed<TError>() -> Result<Self, TError> {
         Ok(Self::OkInitCompleted)
+    }
+
+    /// Запрос успешен - требуется заново иницализировать
+    pub fn ok_need_init<TError>() -> Result<Self, TError> {
+        Ok(Self::OkNeedInit)
     }
 
     /// Запрос успешен - требуется следующий запрос

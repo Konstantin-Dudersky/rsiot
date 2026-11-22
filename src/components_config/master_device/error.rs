@@ -21,4 +21,7 @@ pub enum Error {
     /// Закончилось выполнение
     #[error("master_device | EndExecution")]
     EndExecution,
+
+    #[error("master_device | SpecificDeviceError: {0}")]
+    SpecificDeviceError(String),
 }

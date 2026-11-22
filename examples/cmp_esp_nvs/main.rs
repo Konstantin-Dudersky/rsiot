@@ -61,6 +61,7 @@ async fn main() {
     }
 
     let storage_config = cmp_esp_nvs::Config {
+        namespace: "test".to_string(),
         fn_input: |data: &StorageData, msg: &Message<Custom>| match msg.data {
             MsgData::Custom(Custom::ValueInstantF64(value)) => Some(StorageData {
                 test_f64: value,

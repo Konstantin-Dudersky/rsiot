@@ -1,29 +1,29 @@
+use embedded_can::Frame;
 use enumset::EnumSet;
 use esp_idf_svc::hal::can::Flags;
-// use esp_idf_svc::hal::can::Frame;
 
 use crate::components_config::can_general::{CanFrame, CanId};
 
 use super::Error;
 
-// impl TryFrom<esp_idf_svc::hal::can::Frame> for CanFrame {
-//     type Error = Error;
+impl TryFrom<esp_idf_svc::hal::can::Frame> for CanFrame {
+    type Error = Error;
 
-//     fn try_from(value: esp_idf_svc::hal::can::Frame) -> Result<Self, Self::Error> {
-//         let id: CanId = value.id().into();
-//         let frame = if value.is_data_frame() {
-//             let mut data = [0_u8; 8];
-//             for (i, b) in value.data().iter().enumerate() {
-//                 data[i] = *b;
-//             }
-//             Self::Normal { id, data }
-//         } else {
-//             todo!()
-//         };
+    fn try_from(value: esp_idf_svc::hal::can::Frame) -> Result<Self, Error> {
+        let id = match value.is_extended() {
+            true => CanId::Extended(value.identifier()),
+            false => CanId::Standard(value.identifier() as u16),
+        };
+        let frame = if value.is_data_frame() {
+            let data = Vec::from_iter(value.data().iter().cloned());
+            Self::Normal { id, data }
+        } else {
+            todo!()
+        };
 
-//         Ok(frame)
-//     }
-// }
+        Ok(frame)
+    }
+}
 
 impl TryFrom<CanFrame> for esp_idf_svc::hal::can::Frame {
     type Error = Error;

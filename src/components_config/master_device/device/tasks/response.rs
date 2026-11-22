@@ -61,6 +61,13 @@ where
                             duration: request_duration,
                         }
                     }
+                    ResponseResult::OkNeedInit => {
+                        self.init_completed.store(false, Ordering::Relaxed);
+                        FieldbusDiagMsg::DeviceNeedInit {
+                            id: self.device_id.clone(),
+                            duration: request_duration,
+                        }
+                    }
                     ResponseResult::OkNeedRequest => {
                         self.ch_tx_need_request
                             .check_capacity(0.2, "master_device | Response | ch_tx_buffer")

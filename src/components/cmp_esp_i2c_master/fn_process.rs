@@ -1,21 +1,22 @@
 use std::time::Duration;
 
-use esp_idf_svc::hal::delay::TickType;
-use esp_idf_svc::hal::i2c::{I2c, I2cDriver, Operation as EspOperation};
-use esp_idf_svc::hal::{i2c, units::FromValueType};
-use esp_idf_svc::sys::EspError;
-use tokio::sync::mpsc;
-use tokio::task::JoinSet;
-use tokio::time::sleep;
-use tracing::{trace, warn};
-
-use crate::components::shared_tasks::fieldbus_execution::FieldbusExecution;
-use crate::components_config::i2c_master::{self, I2cAddress, Operation};
-use crate::components_config::master_device::{
-    FieldbusRequestWithIndex, FieldbusResponseWithIndex,
+use esp_idf_svc::hal::{
+    delay::TickType,
+    i2c::{self, I2c, I2cDriver, Operation as EspOperation},
+    units::FromValueType,
 };
-use crate::executor::MsgBusLinker;
-use crate::{executor::join_set_spawn, message::MsgDataBound};
+use tokio::{sync::mpsc, task::JoinSet, time::sleep};
+use tracing::trace;
+
+use crate::{
+    components::shared_tasks::fieldbus_execution::FieldbusExecution,
+    components_config::{
+        i2c_master::{self, I2cAddress, Operation},
+        master_device::{FieldbusRequestWithIndex, FieldbusResponseWithIndex},
+    },
+    executor::{MsgBusLinker, join_set_spawn},
+    message::MsgDataBound,
+};
 
 use super::{Config, ConfigBaudrate, Error};
 
@@ -102,7 +103,7 @@ impl I2cComm {
                     let response = match response {
                         Ok(response) => response,
                         Err(err) => {
-                            warn!("Error during I2C operation: {:?}", err);
+                            // warn!("Error during I2C operation: {:?}", err);
                             error = err.to_string();
                             break;
                         }
@@ -147,7 +148,7 @@ async fn make_i2c_operation<'a>(
     i2c_address: I2cAddress,
     operation: &Operation,
     timeout: Duration,
-) -> Result<Option<Vec<u8>>, EspError> {
+) -> Result<Option<Vec<u8>>, Error> {
     // Определяем адрес
     let address = match i2c_address {
         I2cAddress::Direct { address } => address,
@@ -157,9 +158,14 @@ async fn make_i2c_operation<'a>(
             address,
         } => {
             // Открываем канал на мультиплексоре
-            let mux_data = [channel];
+            let mux_data = [2_u8.pow(channel as u32)];
             let mut transaction = [EspOperation::Write(&mux_data)];
-            i2c_driver.transaction(mux_address, &mut transaction, millis_to_ticks(timeout))?;
+            i2c_driver
+                .transaction(mux_address, &mut transaction, millis_to_ticks(timeout))
+                .map_err(|error_code| Error::I2cTransaction {
+                    description: "Multiplexor open channel".into(),
+                    error_code,
+                })?;
 
             address
         }
@@ -180,20 +186,35 @@ async fn make_i2c_operation<'a>(
                 EspOperation::Read(&mut read_data),
             ];
 
-            i2c_driver.transaction(address, &mut transaction, millis_to_ticks(timeout))?;
+            i2c_driver
+                .transaction(address, &mut transaction, millis_to_ticks(timeout))
+                .map_err(|error_code| Error::I2cTransaction {
+                    description: "Write and read to device".into(),
+                    error_code,
+                })?;
 
             trace!("Read data: {:x?}", read_data);
             Ok(Some(read_data))
         }
         Operation::Write { write_data } => {
             let mut transaction = [EspOperation::Write(write_data)];
-            i2c_driver.transaction(address, &mut transaction, millis_to_ticks(timeout))?;
+            i2c_driver
+                .transaction(address, &mut transaction, millis_to_ticks(timeout))
+                .map_err(|error_code| Error::I2cTransaction {
+                    description: "Write to device".into(),
+                    error_code,
+                })?;
             Ok(Some(vec![]))
         }
         Operation::Read { read_size } => {
             let mut read_data = vec![0; *read_size];
             let mut transaction = [EspOperation::Read(&mut read_data)];
-            i2c_driver.transaction(address, &mut transaction, millis_to_ticks(timeout))?;
+            i2c_driver
+                .transaction(address, &mut transaction, millis_to_ticks(timeout))
+                .map_err(|error_code| Error::I2cTransaction {
+                    description: "Read from device".into(),
+                    error_code,
+                })?;
             trace!("Read data: {:x?}", read_data);
             Ok(Some(read_data))
         }
@@ -204,7 +225,12 @@ async fn make_i2c_operation<'a>(
         I2cAddress::Direct { .. } => (),
         I2cAddress::Mux { mux_address, .. } => {
             let mut transaction = [EspOperation::Write(&[0x00])];
-            i2c_driver.transaction(mux_address, &mut transaction, millis_to_ticks(timeout))?;
+            i2c_driver
+                .transaction(mux_address, &mut transaction, millis_to_ticks(timeout))
+                .map_err(|error_code| Error::I2cTransaction {
+                    description: "Multiplexor close channel".into(),
+                    error_code,
+                })?;
         }
     };
 

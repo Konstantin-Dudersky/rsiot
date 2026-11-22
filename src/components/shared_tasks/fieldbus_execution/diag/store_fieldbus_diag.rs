@@ -1,7 +1,4 @@
-use std::{
-    collections::{HashMap, hash_map::Entry},
-    time::Duration,
-};
+use std::{collections::HashMap, time::Duration};
 
 use crate::executor::Instant;
 
@@ -45,6 +42,19 @@ impl StoreFieldbusDiag {
             None => {
                 let mut device_diag = StoreDeviceDiag::new(id.to_string());
                 device_diag.msg_device_init_completed(duration);
+                self.devices_diag.insert(id.to_string(), device_diag);
+            }
+        }
+    }
+
+    pub fn msg_device_need_init(&mut self, id: &str, duration: Duration) {
+        match self.devices_diag.get_mut(id) {
+            Some(device_diag) => {
+                device_diag.msg_device_need_init(duration);
+            }
+            None => {
+                let mut device_diag = StoreDeviceDiag::new(id.to_string());
+                device_diag.msg_device_need_init(duration);
                 self.devices_diag.insert(id.to_string(), device_diag);
             }
         }

@@ -54,7 +54,7 @@ where
     /// - при расшифровке ответа от устройства, при возвращении true из функции fn_response_to_buffer
     ///
     /// - периодически с периодом buffer_to_request_period
-    pub fn_buffer_to_request: fn(&TBuffer) -> anyhow::Result<Vec<TFieldbusRequest>>,
+    pub fn_buffer_to_request: fn(&mut TBuffer) -> anyhow::Result<Vec<TFieldbusRequest>>,
 
     /// Обновление буфера на основе данных, полученных с устройства
     pub fn_response_to_buffer:

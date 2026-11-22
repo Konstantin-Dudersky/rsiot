@@ -9,7 +9,7 @@ pub struct BufferToRequests<TRequest, TBuffer> {
     pub buffer: Buffer<TBuffer>,
     pub ch_rx_buffer_changed: mpsc::Receiver<()>,
     pub ch_tx_request: mpsc::Sender<TRequest>,
-    pub fn_buffer_to_request: fn(&TBuffer) -> anyhow::Result<Vec<TRequest>>,
+    pub fn_buffer_to_request: fn(&mut TBuffer) -> anyhow::Result<Vec<TRequest>>,
 }
 
 impl<TRequest, TBuffer> BufferToRequests<TRequest, TBuffer>
@@ -20,8 +20,8 @@ where
     pub async fn spawn(mut self) -> super::Result<()> {
         while self.ch_rx_buffer_changed.recv().await.is_some() {
             let requests = {
-                let buffer = self.buffer.lock().await;
-                (self.fn_buffer_to_request)(&buffer)
+                let mut buffer = self.buffer.lock().await;
+                (self.fn_buffer_to_request)(&mut buffer)
             };
 
             let requests = match requests {
