@@ -235,6 +235,15 @@ pub mod cmp_raspberrypi_i2c_master;
 
 pub mod cmp_shutdown;
 
+#[cfg(feature = "cmp_slcan")]
+#[cfg(any(
+    aarch64_unknown_linux_gnu,
+    armv7_unknown_linux_gnueabihf,
+    x8664_unknown_linux_gnu,
+    x8664_pc_windows_gnu
+))]
+pub mod cmp_slcan;
+
 #[cfg(feature = "cmp_slint")]
 #[cfg(any(
     aarch64_linux_android,

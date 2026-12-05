@@ -1,14 +1,13 @@
-use crate::{
-    executor::{Cache, MsgBusInput},
-    message::MsgDataBound,
-};
+use crate::{executor::MsgBusInput, message::MsgDataBound};
+
+use super::InputMsgsCache;
 
 pub struct SaveInputInCache<TMsg>
 where
     TMsg: MsgDataBound,
 {
     pub input: MsgBusInput<TMsg>,
-    pub input_msg_cache: Cache<TMsg>,
+    pub input_msg_cache: InputMsgsCache<TMsg>,
 }
 
 impl<TMsg> SaveInputInCache<TMsg>

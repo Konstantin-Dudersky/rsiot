@@ -12,14 +12,13 @@ pub fn logic<TState>(
 where
     TState: Copy + PartialEq,
 {
-    let is_first_cycle;
-    if stat.current_state == input.new_state {
+    let is_first_cycle = if stat.current_state == input.new_state {
         stat.state_time += system_data.period;
-        is_first_cycle = false;
+        false
     } else {
         stat.state_time = Duration::default();
         stat.current_state = input.new_state;
-        is_first_cycle = true;
+        true
     };
 
     Q {

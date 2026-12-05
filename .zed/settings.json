@@ -46,21 +46,21 @@
           //   "cmp_timescaledb"
           // ]
           // ---- riscv32imc-esp-espidf ------------------------------------------------------------
-          "target": "riscv32imc-esp-espidf",
-          "features": [
-          "executor",
-            "log_esp",
-            "cmp_esp",
-            "cmp_plc",
-            "serde_json",
-            "serde_postcard",
-            "serde_toml",
-            "serde_messagepack",
-            "serde_cbor",
-          ],
-          // ---- x86_64-unknown-linux-gnu ---------------------------------------------------------
-          // "target": "x86_64-unknown-linux-gnu",
+          // "target": "riscv32imc-esp-espidf",
           // "features": [
+          // "executor",
+          //   "log_esp",
+          //   "cmp_esp",
+          //   "cmp_plc",
+          //   "serde_json",
+          //   "serde_postcard",
+          //   "serde_toml",
+          //   "serde_messagepack",
+          //   "serde_cbor",
+          // ],
+          // ---- x86_64-unknown-linux-gnu ---------------------------------------------------------
+          "target": "x86_64-unknown-linux-gnu",
+          "features": [
             // "rustdoc",
             // "executor",
             // "single-thread",
@@ -82,6 +82,7 @@
             // "cmp_plc",
             // "cmp_os_process",
             // "cmp_slint",
+            "cmp_slcan",
             // "cmp_surrealdb",
             // "cmp_svg",
             // "cmp_system_info",
@@ -98,7 +99,7 @@
           //   "serde_toml",
           //   "serde_messagepack",
           //   "serde_cbor",
-          // ],
+          ],
           // ---- wasm32-unknown-unknown -----------------------------------------------------------
           // "target": "wasm32-unknown-unknown",
           // "features": [

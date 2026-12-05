@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use super::CanId;
 
 /// CAN-кадр
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub enum CanFrame {
     /// Стандартный CAN-кадр в классическом CAN 2.0
     Normal {

@@ -1,5 +1,7 @@
+use serde::{Deserialize, Serialize};
+
 /// Идентификатор CAN-кадра
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 pub enum CanId {
     /// Стандартный идентификатор 11-битный
     Standard(u16),

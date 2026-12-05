@@ -2,9 +2,9 @@
 
 pub mod change_mpsc_msg;
 
-#[cfg(any(feature = "cmp_linux_can", feature = "cmp_esp"))]
+#[cfg(any(feature = "cmp_linux_can", feature = "cmp_slcan", feature = "cmp_esp"))]
 pub(crate) mod cmp_can_general;
-#[cfg(any(feature = "cmp_linux_can", feature = "cmp_esp"))]
+#[cfg(any(feature = "cmp_linux_can", feature = "cmp_slcan", feature = "cmp_esp"))]
 pub use cmp_can_general::ConfigCANopenNode;
 
 #[cfg(any(

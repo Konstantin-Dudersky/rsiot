@@ -7,13 +7,14 @@ use tracing::info;
 
 use crate::{
     components::shared_tasks,
-    executor::{Cache, MsgBusLinker, join_set_spawn},
+    executor::{MsgBusLinker, join_set_spawn},
     message::MsgDataBound,
 };
 
 use super::{
     Error,
     config::Config,
+    input_msgs_cache::InputMsgsCache,
     plc::{FunctionBlockBase, IFunctionBlock},
     tasks,
 };
@@ -31,13 +32,13 @@ where
 {
     info!("PLC mode: STOPPED");
 
-    let input_msg_cache = Cache::<TMsg>::new();
+    // let input_msg_cache = Cache::<TMsg>::new();
+    let input_msg_cache = InputMsgsCache::new();
 
     let mut task_set = JoinSet::<super::Result<()>>::new();
 
     let buffer_size = msgbus_linker.max_capacity();
     let (channel_plc_to_filter_send, channel_plc_to_filter_recv) = mpsc::channel(buffer_size);
-    // let (channel_filter_to_output_send, channel_filter_to_output_recv) = mpsc::channel(buffer_size);
 
     // Сохранение входных сообщений в кеше
     let task = tasks::SaveInputInCache {
@@ -64,17 +65,6 @@ where
         fb_main: fb_main.clone(),
     };
     join_set_spawn(&mut task_set, "cmp_plc", task.spawn());
-
-    // // Фильтрация исходящих сообщений
-    // let task = shared_tasks::filter_identical_data::FilterIdenticalData {
-    //     input: channel_plc_to_filter_recv,
-    //     output: channel_filter_to_output_send,
-    // };
-    // join_set_spawn(
-    //     &mut task_set,
-    //     "cmp_plc",
-    //     task.spawn().map_err(Error::FilterMsgsWithSameData),
-    // );
 
     // Пересылка сообщений на выход компонента
     let task = shared_tasks::mpsc_to_msgbus::MpscToMsgBus {

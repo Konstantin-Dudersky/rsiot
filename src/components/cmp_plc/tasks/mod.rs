@@ -8,4 +8,4 @@ pub use plc_loop::PlcLoop;
 pub use retention::Retention;
 pub use save_input_in_cache::SaveInputInCache;
 
-use super::{Error, Result};
+use super::{Error, Result, input_msgs_cache::InputMsgsCache};

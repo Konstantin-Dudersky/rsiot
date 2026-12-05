@@ -5,12 +5,13 @@ use tokio::sync::{Mutex, mpsc};
 use tracing::{info, trace};
 
 use crate::{
-    executor::{Cache, Instant, sleep},
+    executor::{Instant, sleep},
     message::{Message, MsgDataBound},
 };
 
 use super::super::{
     Config,
+    input_msgs_cache::InputMsgsCache,
     plc::{FunctionBlockBase, IFunctionBlock},
 };
 
@@ -23,7 +24,7 @@ where
     S: Clone + Default + Send + Serialize + Sync,
     FunctionBlockBase<I, Q, S>: IFunctionBlock<I, Q, S>,
 {
-    pub input_msg_cache: Cache<TMsg>,
+    pub input_msg_cache: InputMsgsCache<TMsg>,
     pub output: mpsc::Sender<Message<TMsg>>,
     pub config: Config<TMsg, I, Q, S>,
     pub fb_main: Arc<Mutex<FunctionBlockBase<I, Q, S>>>,
@@ -79,7 +80,7 @@ async fn plc_cycle<TMsg, I, Q, S>(
     config: &Config<TMsg, I, Q, S>,
     fb_main: Arc<Mutex<FunctionBlockBase<I, Q, S>>>,
     fb_main_input: &mut I,
-    input_msg_cache: Cache<TMsg>,
+    input_msg_cache: InputMsgsCache<TMsg>,
 ) -> super::Result<Vec<Message<TMsg>>>
 where
     TMsg: MsgDataBound + 'static,
@@ -93,14 +94,13 @@ where
 
     // Обновляем входную структуру по данным из входящих сообщений
     {
-        let mut lock = input_msg_cache.write().await;
-        for msg in lock.values() {
+        let lock = input_msg_cache.get_all_and_clear().await;
+        for msg in lock {
             let Some(msg) = msg.get_custom_data() else {
                 continue;
             };
             (config.fn_input)(fb_main_input, &msg);
         }
-        lock.clear();
     }
 
     // Выполняем цикл ПЛК и формируем исходящие сообщения
