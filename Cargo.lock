@@ -258,6 +258,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "assert_matches"
+version = "1.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b34d609dfbaf33d6889b2b7106d3ca345eacad44200913df5ba02bfd31d2ba9"
+
+[[package]]
 name = "async-channel"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -708,6 +714,7 @@ version = "0.6.1"
 dependencies = [
  "anyhow",
  "bitvec",
+ "canopen-std-types",
  "comfy-table",
  "embedded-can",
  "serde",
@@ -715,6 +722,17 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "canopen-std-types"
+version = "0.6.1"
+dependencies = [
+ "anyhow",
+ "assert_matches",
+ "bitvec",
+ "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -6463,6 +6481,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "bitvec",
+ "canopen-std-types",
  "pretty_assertions",
  "rsiot",
  "serde",

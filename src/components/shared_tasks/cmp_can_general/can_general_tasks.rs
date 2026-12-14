@@ -144,5 +144,5 @@ where
     pub eds_file: &'static str,
 
     /// Дополнительные объекты. Имеют более высокий приоритет, чем определённые в EDS файле
-    pub objects: Vec<canopen_std::types::Object>,
+    pub objects: Vec<canopen_std::Object>,
 }
